@@ -43,6 +43,35 @@
     });
   }
 
+  /** 单盒询价加收运费（元）；超过 1 盒包邮。 */
+  var FREIGHT_FEE = 10;
+
+  /** 仅对外别称；空 alias 不回退简称。 */
+  function resolveWhAliasNames(item) {
+    var names = item.whAliasNames || item.wh_alias_names;
+    if (names && names.length) {
+      return names.filter(function (n) {
+        return !!n;
+      });
+    }
+    var stocks = item.warehouseStocks || item.warehouse_stocks;
+    if (!stocks || !stocks.length) {
+      return [];
+    }
+    var out = [];
+    stocks.forEach(function (w) {
+      var qty = w.qty != null ? Number(w.qty) : 0;
+      if (!(qty > 0)) {
+        return;
+      }
+      var alias = w.alias || "";
+      if (alias && out.indexOf(alias) < 0) {
+        out.push(alias);
+      }
+    });
+    return out;
+  }
+
   function snapshotOf(item) {
     var cover = item.coverImage || item.cover_image || null;
     var urls = item.imageUrls || item.image_urls;
@@ -66,6 +95,7 @@
       expirationName: item.expirationName || item.expiration_name || "",
       coverImage: cover,
       spuId: item.spuId != null ? item.spuId : item.spu_id != null ? item.spu_id : null,
+      whAliasNames: resolveWhAliasNames(item),
       totalQty: item.totalQty != null ? item.totalQty : item.total_qty != null ? item.total_qty : null,
       qtyNoBag: item.qtyNoBag != null ? item.qtyNoBag : item.qty_no_bag != null ? item.qty_no_bag : null,
       qtyDamaged: item.qtyDamaged != null ? item.qtyDamaged : item.qty_damaged != null ? item.qty_damaged : null,
@@ -219,13 +249,45 @@
     return price * qty;
   }
 
-  /** Σ(salePrice × qty)；无数字售价按 0。 */
-  function totalAmount() {
+  function totalPcs() {
+    var pcs = 0;
+    getItems().forEach(function (it) {
+      pcs += Number(it.qty) || 1;
+    });
+    return pcs;
+  }
+
+  /** 货款 Σ(salePrice × qty)；无数字售价按 0。 */
+  function goodsAmount() {
     var sum = 0;
     getItems().forEach(function (it) {
       sum += lineAmount(it);
     });
     return Math.round(sum * 100) / 100;
+  }
+
+  /** 总件数=1 收运费，否则 0（包邮）。 */
+  function freightFee() {
+    return totalPcs() === 1 ? FREIGHT_FEE : 0;
+  }
+
+  function isFreeShipping() {
+    return totalPcs() > 1;
+  }
+
+  /** 应付 = 货款 + 运费（包邮时运费为 0）。 */
+  function totalAmount() {
+    return Math.round((goodsAmount() + freightFee()) * 100) / 100;
+  }
+
+  function freightLabel() {
+    if (isFreeShipping()) {
+      return "包邮";
+    }
+    if (freightFee() > 0) {
+      return "运费¥" + plainAmount(freightFee());
+    }
+    return "";
   }
 
   /**
@@ -372,8 +434,18 @@
         lines.push("售价：" + sale);
       }
       lines.push("购买数量：" + qty);
+      var whNames = it.whAliasNames || it.wh_alias_names || [];
+      if (whNames.length) {
+        lines.push("有货仓：" + whNames.join("、"));
+      }
       blocks.push(lines.join("\n"));
     });
+    var goods = goodsAmount();
+    var freight = freightFee();
+    var pay = totalAmount();
+    var freightLine = isFreeShipping()
+      ? "运费：包邮"
+      : "运费：¥" + plainAmount(freight);
     blocks.push(
       "------------------------------\n" +
         "共 " +
@@ -381,8 +453,13 @@
         " 种，合计 " +
         totalPcs +
         " 件\n" +
-        "金额合计：¥" +
-        plainAmount(totalAmount())
+        "货款：¥" +
+        plainAmount(goods) +
+        "\n" +
+        freightLine +
+        "\n" +
+        "应付合计：¥" +
+        plainAmount(pay)
     );
     return blocks.join("\n\n");
   }
@@ -498,6 +575,12 @@
     setQty: setQty,
     remove: remove,
     clear: clear,
+    FREIGHT_FEE: FREIGHT_FEE,
+    totalPcs: totalPcs,
+    goodsAmount: goodsAmount,
+    freightFee: freightFee,
+    isFreeShipping: isFreeShipping,
+    freightLabel: freightLabel,
     totalAmount: totalAmount,
     plainAmount: plainAmount,
     onChange: onChange,

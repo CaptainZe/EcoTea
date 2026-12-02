@@ -22,6 +22,30 @@
 
 ## 版本日志
 
+### 1.5.1 · 已发布 · 2026-12-02
+
+**版本内容**
+
+- 仓库新增 **对外别称** `alias`：Admin 可维护；对外询价「有货仓」只展示别称，空则该仓不对外显示（不回退简称）  
+- 小程序/内部价目仍用简称 `short_name`  
+- API：`sale` 列表 `includeWh=1` 增加 `whAliasNames`；详情 `warehouseStocks.alias`
+
+**本版增量 SQL**（目标库执行）
+
+```sql
+ALTER TABLE `chai_warehouse`
+  ADD COLUMN `alias` varchar(32) NOT NULL DEFAULT '' COMMENT '对外别称；空则对外询价不展示该仓' AFTER `short_name`;
+```
+
+**发布 checklist**
+
+- [ ] 已执行上方 `chai_warehouse.alias` `ALTER`  
+- [ ] 全量 `docs/db/SQL_CHAI_DOMAIN.sql` 已含该字段  
+- [ ] 部署 admin / api 后，仓库编辑页可填别称；写后 Redis `ecotea_chai_warehouse_online` 已 DEL（走现有写仓路径）  
+- [ ] 冒烟：填别称后对外询价文字/图显示别称；别称为空的仓不出现；小程序列表仍显示简称
+
+---
+
 ### 1.5.0 · 已发布 · 2026-11-26
 
 **版本内容**

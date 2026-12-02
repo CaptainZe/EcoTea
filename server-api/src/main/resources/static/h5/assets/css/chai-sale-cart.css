@@ -338,7 +338,24 @@ body {
   min-width: 0;
 }
 
+.cart-bar-line {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.cart-bar-line strong {
+  color: var(--ink, #1c241c);
+  font-weight: 650;
+  margin-left: 0.15rem;
+}
+
+.cart-bar-line strong.is-free {
+  color: var(--sale-accent, #3d5a3d);
+}
+
 .cart-bar-total {
+  margin-top: 0.12rem;
   font-size: 0.9rem;
   font-weight: 650;
   color: var(--ink, #1c241c);
@@ -793,6 +810,25 @@ body {
   word-break: break-word;
 }
 
+.quote-capture-root .qex-wh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  margin-top: 0.45rem;
+}
+
+.quote-capture-root .qex-wh-chip {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: #3d5a3d;
+  background: rgba(61, 90, 61, 0.12);
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
 .quote-capture-root .qex-foot {
   margin: 0.75rem 0 0;
   padding: 0.85rem 0.9rem;
@@ -810,11 +846,35 @@ body {
   writing-mode: horizontal-tb;
 }
 
+.quote-capture-root .qex-sum-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.quote-capture-root .qex-sum-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.quote-capture-root .qex-sum-line strong {
+  color: #fff;
+  font-weight: 650;
+}
+
 .quote-capture-root .qex-total {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
+  margin-top: 0.15rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 0.95rem;
   font-weight: 650;
 }

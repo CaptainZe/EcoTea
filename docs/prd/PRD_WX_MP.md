@@ -146,10 +146,12 @@ CREATE TABLE `wx_mp_menu` (
 - **看同款**：`sameSpuSaleCount > 1` 时展示；`?spuId=` 筛选同 SPU 有货 SKU  
 - **SKU 详情**：列表正文进详情；`sale-detail.html?id=`；轮播可滑可放大；模块分价格/属性/公众号；底栏「查看同款」（无同款则隐藏）+「加入询价单」+「立即咨询」→ 客服页；不可售则提示并回列表  
 - **询价单（本地）**：`localStorage`；列表行 `+` / 详情加入；右下角浮标（`cart.png`）角标=SKU 种类数；页 `sale-cart.html` 可改数量、复制询价单、立即咨询；无支付、无服务端  
+- **运费**：总件数=1 时应付合计含运费 ¥10；超过 1 盒显示包邮（应付=货款）  
+- **有货仓**：列表请求 `includeWh=1`；询价快照用 `whAliasNames`（仓库 `alias` 对外别称，无数量）；别称为空的仓不展示；**仅**询价文字/图片展示，价目列表不展示；不回退简称；旧快照无别称则不补查  
 - 不露回收价  
 - 关键词匹配：品牌名完全匹配 → 否则 SKU 名称模糊  
 - 弹窗/顶栏文案来自 `wx_global_config` type=4（`notice_title`/`notice_body` 弹窗，`banner_text` 顶栏）  
-- API：`GET /chai/sku/sale/list?keyword=&spuId=&page=&size=`；`GET /chai/sku/sale/detail?id=`（含 `discountShow`）；文案 `GET /wx/globalConfig/saleH5Copy`  
+- API：`GET /chai/sku/sale/list?keyword=&spuId=&page=&size=&includeWh=1`；`GET /chai/sku/sale/detail?id=`（含 `discountShow`、`warehouseStocks`）；文案 `GET /wx/globalConfig/saleH5Copy`  
 - 页面：`https://api.ecotea.cn/h5/chai/sale.html`、`…/sale-detail.html?id=`  
 - 旧试跑页 `price.html`：**已删除**，不再保留  
 

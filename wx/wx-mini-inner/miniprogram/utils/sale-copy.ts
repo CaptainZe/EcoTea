@@ -1,6 +1,6 @@
 import { SaleSkuItem } from '../services/sale-api'
 
-export const DEFAULT_PACK_LINE = '原封 原盒 原标 原袋'
+export const DEFAULT_PACK_LINE = '原封 原盒 原膜 原袋'
 
 /** 半角括号规范为全角 */
 export function formatPriceLineForCopy(show?: string): string {

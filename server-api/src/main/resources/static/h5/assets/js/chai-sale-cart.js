@@ -11,6 +11,9 @@
     clearModal: document.getElementById("clearModal"),
     clearOk: document.getElementById("clearOk"),
     totalAmount: document.getElementById("totalAmount"),
+    cartBarGoods: document.getElementById("cartBarGoods"),
+    cartBarFreight: document.getElementById("cartBarFreight"),
+    cartBarHint: document.getElementById("cartBarHint"),
     capturePreview: document.getElementById("capturePreview"),
     captureImg: document.getElementById("captureImg"),
     captureHint: document.getElementById("captureHint"),
@@ -205,10 +208,25 @@
       els.cartToolbar.hidden = false;
     }
     els.meta.textContent = "共 " + kinds + " 种，合计 " + pcs + " 件 · 仅本机保存";
+    var goods = cart.goodsAmount ? cart.goodsAmount() : 0;
+    var freight = cart.freightFee ? cart.freightFee() : 0;
+    var freeShip = cart.isFreeShipping ? cart.isFreeShipping() : pcs > 1;
+    if (els.cartBarGoods) {
+      els.cartBarGoods.innerHTML =
+        "货款 <strong>" + escapeHtml(formatTotal(goods)) + "</strong>";
+    }
+    if (els.cartBarFreight) {
+      els.cartBarFreight.innerHTML = freeShip
+        ? '运费 <strong class="is-free">包邮</strong>'
+        : "运费 <strong>" + escapeHtml(formatTotal(freight)) + "</strong>";
+    }
     if (els.totalAmount) {
       els.totalAmount.textContent = formatTotal(
         cart.totalAmount ? cart.totalAmount() : 0
       );
+    }
+    if (els.cartBarHint) {
+      els.cartBarHint.textContent = "生成后发给客服咨询";
     }
     els.list.innerHTML = items.map(renderItem).join("");
   }
@@ -483,6 +501,7 @@
     params.set("page", "1");
     params.set("size", "50");
     params.set("spuId", String(row.spuId));
+    params.set("includeWh", "1");
     var fetchOpts = ctrl ? { signal: ctrl.signal } : {};
 
     fetch("/chai/sku/sale/list?" + params.toString(), fetchOpts)
@@ -685,6 +704,18 @@
             escapeHtml(it.coverImage) +
             '" alt="" loading="eager"/>'
           : '<div class="qex-cover qex-cover-empty">茶</div>';
+        var whNames = it.whAliasNames || it.wh_alias_names || [];
+        var whChips = whNames.length
+          ? '<div class="qex-wh-chips">' +
+            whNames
+              .map(function (wh) {
+                return (
+                  '<span class="qex-wh-chip">' + escapeHtml(wh) + "</span>"
+                );
+              })
+              .join("") +
+            "</div>"
+          : "";
         var rows =
           qexRow("等级", it.gradeName || it.grade_name) +
           qexRow("规格", it.specShow || it.spec_show) +
@@ -707,13 +738,28 @@
           "</h3>" +
           '<ul class="qex-rows">' +
           rows +
-          "</ul></div></article>"
+          "</ul>" +
+          whChips +
+          "</div></article>"
         );
       })
       .join("");
 
-    var amount =
+    var goods =
+      cart && cart.goodsAmount
+        ? cart.goodsAmount()
+        : total;
+    var freight =
+      cart && cart.freightFee ? cart.freightFee() : 0;
+    var freeShip = cart && cart.isFreeShipping ? cart.isFreeShipping() : pcs > 1;
+    var pay =
       cart && cart.plainAmount ? cart.plainAmount(total) : String(total || 0);
+    var goodsPlain =
+      cart && cart.plainAmount ? cart.plainAmount(goods) : String(goods || 0);
+    var freightVal = freeShip
+      ? "包邮"
+      : "¥" +
+        (cart && cart.plainAmount ? cart.plainAmount(freight) : String(freight));
 
     return (
       '<div class="qex-sheet">' +
@@ -736,9 +782,17 @@
       " 种，合计 " +
       escapeHtml(pcs) +
       " 件</p>" +
-      '<div class="qex-total"><span>合计</span><strong>¥' +
-      escapeHtml(amount) +
+      '<div class="qex-sum-lines">' +
+      '<div class="qex-sum-line"><span>货款</span><strong>¥' +
+      escapeHtml(goodsPlain) +
       "</strong></div>" +
+      '<div class="qex-sum-line"><span>运费</span><strong>' +
+      escapeHtml(freightVal) +
+      "</strong></div>" +
+      '<div class="qex-total"><span>应付合计</span><strong>¥' +
+      escapeHtml(pay) +
+      "</strong></div>" +
+      "</div>" +
       '<p class="qex-note">询价参考 · 以沟通确认为准</p>' +
       "</footer></div></div>"
     );

@@ -885,6 +885,8 @@
     var params = new URLSearchParams();
     params.set("page", String(state.page));
     params.set("size", String(state.size));
+    // 询价快照用仓短名；列表 UI 不展示
+    params.set("includeWh", "1");
     if (state.barcode) {
       params.set("barcode", state.barcode);
     } else if (state.keyword) {

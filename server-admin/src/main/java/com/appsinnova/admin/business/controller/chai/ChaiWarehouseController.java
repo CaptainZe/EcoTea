@@ -87,6 +87,14 @@ public class ChaiWarehouseController {
         if (chaiWarehouseService.isShortNameTakenByOther(saveItem.getShortName(), saveItem.getId())) {
             return ResultVoUtil.error("仓库简称已存在，请更换后重试");
         }
+        if (StringUtils.isBlank(saveItem.getAlias())) {
+            saveItem.setAlias("");
+        } else {
+            saveItem.setAlias(saveItem.getAlias().trim());
+            if (saveItem.getAlias().length() > 32) {
+                return ResultVoUtil.error("对外别称最多32个字符");
+            }
+        }
         if (saveItem.getStatus() == null) {
             return ResultVoUtil.error("状态必选");
         }

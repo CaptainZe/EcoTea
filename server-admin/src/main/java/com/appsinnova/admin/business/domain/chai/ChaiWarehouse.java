@@ -24,6 +24,9 @@ public class ChaiWarehouse implements Serializable {
     /** 列表/筛选展示用简称，必填且唯一 */
     @Column(name = "short_name", nullable = false, length = 16)
     private String shortName;
+    /** 对外别称；空则对外询价不展示该仓 */
+    @Column(name = "alias", nullable = false, length = 32)
+    private String alias;
     private String province;
     private String city;
     private String district;

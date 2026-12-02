@@ -14,6 +14,8 @@ public class ChaiSkuSaleWhStockVO implements Serializable {
 
     private Long whId;
     private String shortName;
+    /** 对外别称；空字符串表示未配置 */
+    private String alias;
     private Integer qty;
     private Integer qtyNoBag;
     private Integer qtyDamaged;

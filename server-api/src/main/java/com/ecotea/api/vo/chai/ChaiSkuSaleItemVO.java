@@ -49,11 +49,15 @@ public class ChaiSkuSaleItemVO implements Serializable {
     /** 外观破损无提袋；仅 >0 时前端展示 */
     private Integer qtyDamagedNoBag;
     /**
-     * 有货仓简称列表（无数量）。列表在 includeWh=1 时填充；详情一般为空。
+     * 有货仓简称列表（无数量，内部用）。列表在 includeWh=1 时填充；详情一般为空。
      */
     private List<String> whShortNames;
     /**
-     * 分仓有货明细（简称 + 数量）。详情填充；列表一般为空。
+     * 有货仓对外别称列表（无数量；仅非空 alias）。列表在 includeWh=1 时填充；详情一般为空。
+     */
+    private List<String> whAliasNames;
+    /**
+     * 分仓有货明细（简称 + 别称 + 数量）。详情填充；列表一般为空。
      */
     private List<ChaiSkuSaleWhStockVO> warehouseStocks;
     /** 同 SPU 下有货可售 SKU 数（含自身）；>1 可展示「看同款」 */

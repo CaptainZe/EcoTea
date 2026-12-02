@@ -92,6 +92,7 @@
                     <th width="90" class="sortable" data-field="status">状态</th>
                     <th width="160">仓库名称</th>
                     <th width="90">简称</th>
+                    <th width="110">别称（对外）</th>
                     <th width="220">省市区</th>
                     <th width="200">详细地址</th>
                     <th width="110" class="sortable" data-field="orderNum">排序号（大到小）</th>
@@ -118,6 +119,7 @@
                         th:style="${item.status == 1} ? 'color: #16A34A; font-weight: 600;' : 'color: #9CA3AF; font-weight: 600;'"></td>
                     <td th:text="${item.name}" th:title="${item.name}"></td>
                     <td th:text="${item.shortName}" th:title="${item.shortName}"></td>
+                    <td th:text="${item.alias}" th:title="${item.alias}"></td>
                     <td th:text="${(item.provinceName != null and !#strings.isEmpty(item.provinceName) ? item.provinceName : '')
                         + (item.cityName != null and !#strings.isEmpty(item.cityName) ? item.cityName : '')
                         + (item.districtName != null and !#strings.isEmpty(item.districtName) ? item.districtName : '')}"></td>

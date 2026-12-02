@@ -60,6 +60,15 @@
         </div>
 
         <div class="layui-form-item">
+            <label class="layui-form-label">别称（对外）</label>
+            <div class="layui-input-block">
+                <input type="text" name="alias" class="layui-input" th:value="${editItem?.alias}"
+                       maxlength="32" placeholder="如: 福州仓">
+                <div class="field-tip">对外询价「有货仓」展示；留空则该仓不对外显示（不回退简称）</div>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
             <label class="layui-form-label">省市区</label>
             <div class="layui-input-block">
                 <div class="wh-pca-row">

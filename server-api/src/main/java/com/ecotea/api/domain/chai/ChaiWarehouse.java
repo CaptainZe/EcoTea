@@ -19,8 +19,10 @@ public class ChaiWarehouse implements Serializable {
     @TableId(type = IdType.AUTO)
     private Long id;
     private String name;
-    /** 简称，必填 */
+    /** 简称，必填（内部） */
     private String shortName;
+    /** 对外别称；空则对外询价不展示该仓 */
+    private String alias;
     private String province;
     private String city;
     private String district;

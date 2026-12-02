@@ -265,12 +265,16 @@ public class ChaiSkuSaleQueryService {
         Map<Long, List<String>> whShortNamesMap = includeWh
                 ? loadWhShortNamesBySkuId(records, stockMap)
                 : Collections.emptyMap();
+        Map<Long, List<String>> whAliasNamesMap = includeWh
+                ? loadWhAliasNamesBySkuId(records, stockMap)
+                : Collections.emptyMap();
 
         List<ChaiSkuSaleItemVO> list = new ArrayList<>();
         for (ChaiSku sku : records) {
             ChaiSkuSaleItemVO vo = toSaleVo(sku, brandNameMap, expirationNameMap, stockMap, sameSpuCountMap);
             if (includeWh) {
                 vo.setWhShortNames(whShortNamesMap.getOrDefault(sku.getId(), Collections.emptyList()));
+                vo.setWhAliasNames(whAliasNamesMap.getOrDefault(sku.getId(), Collections.emptyList()));
             }
             list.add(vo);
         }
@@ -361,7 +365,20 @@ public class ChaiSkuSaleQueryService {
                 records, null, false, 0L, filterHideExternal);
         ChaiSkuSaleItemVO vo = toSaleVo(sku, brandNameMap, expirationNameMap, stockMap, sameSpuCountMap);
         Map<Long, List<ChaiSkuSaleWhStockVO>> whStockMap = loadWarehouseStocksBySkuId(records, stockMap);
-        vo.setWarehouseStocks(whStockMap.getOrDefault(sku.getId(), Collections.emptyList()));
+        List<ChaiSkuSaleWhStockVO> stocks = whStockMap.getOrDefault(sku.getId(), Collections.emptyList());
+        vo.setWarehouseStocks(stocks);
+        List<String> shortNames = new ArrayList<>();
+        List<String> aliasNames = new ArrayList<>();
+        for (ChaiSkuSaleWhStockVO line : stocks) {
+            if (StringUtils.hasText(line.getShortName())) {
+                shortNames.add(line.getShortName());
+            }
+            if (StringUtils.hasText(line.getAlias())) {
+                aliasNames.add(line.getAlias());
+            }
+        }
+        vo.setWhShortNames(shortNames);
+        vo.setWhAliasNames(aliasNames);
         return vo;
     }
 
@@ -492,6 +509,23 @@ public class ChaiSkuSaleQueryService {
         return map;
     }
 
+    /** 仅收录非空 alias，不回退简称。 */
+    private Map<Long, List<String>> loadWhAliasNamesBySkuId(List<ChaiSku> records,
+                                                            Map<Long, ChaiStock> stockMap) {
+        List<WhLine> lines = loadPositiveWhLines(records, stockMap);
+        if (lines.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, List<String>> map = new HashMap<>();
+        for (WhLine line : lines) {
+            if (!StringUtils.hasText(line.alias)) {
+                continue;
+            }
+            map.computeIfAbsent(line.skuId, k -> new ArrayList<>()).add(line.alias);
+        }
+        return map;
+    }
+
     private Map<Long, List<ChaiSkuSaleWhStockVO>> loadWarehouseStocksBySkuId(List<ChaiSku> records,
                                                                             Map<Long, ChaiStock> stockMap) {
         List<WhLine> lines = loadPositiveWhLines(records, stockMap);
@@ -503,6 +537,7 @@ public class ChaiSkuSaleQueryService {
             ChaiSkuSaleWhStockVO vo = new ChaiSkuSaleWhStockVO();
             vo.setWhId(line.whId);
             vo.setShortName(line.shortName);
+            vo.setAlias(line.alias == null ? "" : line.alias);
             vo.setQty(line.qty);
             vo.setQtyNoBag(line.qtyNoBag);
             vo.setQtyDamaged(line.qtyDamaged);
@@ -555,6 +590,7 @@ public class ChaiSkuSaleQueryService {
             line.skuId = skuId;
             line.whId = wh.getId();
             line.shortName = wh.getShortName();
+            line.alias = wh.getAlias() == null ? "" : wh.getAlias().trim();
             line.qty = row.getQty() == null ? 0 : row.getQty();
             line.qtyNoBag = row.getQtyNoBag() == null ? 0 : row.getQtyNoBag();
             line.qtyDamaged = row.getQtyDamaged() == null ? 0 : row.getQtyDamaged();
@@ -646,6 +682,7 @@ public class ChaiSkuSaleQueryService {
         private Long skuId;
         private Long whId;
         private String shortName;
+        private String alias;
         private int qty;
         private int qtyNoBag;
         private int qtyDamaged;

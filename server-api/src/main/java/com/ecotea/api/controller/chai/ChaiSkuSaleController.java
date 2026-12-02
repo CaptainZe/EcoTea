@@ -28,7 +28,7 @@ public class ChaiSkuSaleController {
 
     /**
      * 有货上架 SKU 分页。keyword：品牌精确优先，否则名称模糊；barcode：条码精确；spuId：同款。
-     * whId：按仓有货筛选；includeWh=1：列表带回有货仓简称（无数量）；
+     * whId：按仓有货筛选；includeWh=1：列表带回有货仓简称 whShortNames 与对外别称 whAliasNames（无数量；别称空则不进 alias 列表）；
      * recycleRecent=1：近 N 日回收入库（N 见 ChaiConstant.RECYCLE_RECENT_DAYS），按最近回收倒序。
      * brandIds / types：逗号分隔多选；
      * priceMin / priceMax：售价区间；officialPriceMin / officialPriceMax：官方价区间；
