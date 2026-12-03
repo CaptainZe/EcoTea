@@ -136,7 +136,7 @@ public class ShiroConfig {
     public SimpleCookie rememberMeCookie(ShiroProjectProperties properties) {
         SimpleCookie simpleCookie = new SimpleCookie("rememberMe");
         simpleCookie.setHttpOnly(true);
-        // cookie记住登录信息时间，默认7天
+        // cookie记住登录信息时间，默认7天（见 project.shiro.remember-me-timeout）
         simpleCookie.setMaxAge(properties.getRememberMeTimeout() * 24 * 60 * 60);
         return simpleCookie;
     }

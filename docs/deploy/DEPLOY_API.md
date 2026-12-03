@@ -126,9 +126,20 @@ SPRING_OPTS="\
 
 说明：
 
-- `--spring.config.location=...` 只加载列出的外置 yml（与 admin 相同），公共项与密钥都要写在这两个文件里。  
+- `--spring.config.location=...` 只加载列出的外置 yml（与 admin 相同），**不会**再读 jar 内 `application.yml`；公共项与密钥都要写在这两个外置文件里。  
 - `--logging.config=...` 指向外置 **`logback-spring.xml`**。  
 - 堆 1g 前建议 `free -h`：同机还有 admin(512m)、MySQL、Redis(256m)、Nginx；机器偏小可改为 `512m`/`768m`。
+
+**tea-admin 登录会话（Shiro）**：外置 `/data/www/tea-admin/conf/application.yml` 需含 `project.shiro`（仓库 `server-admin/.../application.yml` 同键）。现网约定：
+
+```yaml
+project:
+  shiro:
+    remember-me-timeout: 30       # 「记住我」天数
+    global-session-timeout: 28800 # Session 空闲超时（秒），28800=8 小时
+```
+
+改完后 `systemctl restart tea-admin`。未配置时回退代码默认：Session **1800** 秒（30 分钟）、记住我 **7** 天。
 
 写入示例：
 

@@ -22,6 +22,24 @@
 
 ## 版本日志
 
+### 1.5.2 · 待发布 · 2026-12-03
+
+**版本内容**
+
+- 登录会话超时改为**配置落地**：`project.shiro.global-session-timeout=28800`（8 小时）、`remember-me-timeout=30`（天）；代码默认仍为 1800 秒 / 7 天  
+- **现网**：因 `--spring.config.location` 只读外置 yml，须在 `/data/www/tea-admin/conf/application.yml` 写入上述键后 `systemctl restart tea-admin`（仅换 jar 不生效）  
+- 说明见 `docs/deploy/DEPLOY_API.md`「tea-admin 登录会话（Shiro）」
+
+**本版增量 SQL**：无
+
+**发布 checklist**
+
+- [ ] 外置 `conf/application.yml` 已含 `project.shiro` 两键（或与仓库 `application.yml` 对齐）  
+- [ ] `systemctl restart tea-admin`  
+- [ ] 冒烟：登录后台，空闲 >30 分钟仍保持会话；勾选「记住我」行为正常  
+
+---
+
 ### 1.5.1 · 已发布 · 2026-12-02
 
 **版本内容**
