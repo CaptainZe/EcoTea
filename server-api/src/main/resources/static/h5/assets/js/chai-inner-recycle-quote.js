@@ -966,7 +966,6 @@
           "</strong></div>"
         );
       })() +
-      '<p class="qex-note">内部回收参考报价 · 以沟通确认为准</p>' +
       "</footer></div></div>"
     );
   }

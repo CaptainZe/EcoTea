@@ -793,7 +793,6 @@
       escapeHtml(pay) +
       "</strong></div>" +
       "</div>" +
-      '<p class="qex-note">询价参考 · 以沟通确认为准</p>' +
       "</footer></div></div>"
     );
   }

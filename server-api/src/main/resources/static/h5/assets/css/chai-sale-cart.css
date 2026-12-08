@@ -897,8 +897,3 @@ body {
   writing-mode: horizontal-tb;
 }
 
-.quote-capture-root .qex-note {
-  margin: 0.45rem 0 0;
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.62);
-}

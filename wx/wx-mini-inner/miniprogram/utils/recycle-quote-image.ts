@@ -181,7 +181,7 @@ function renderOnePage(
   const textAreaW = contentW - coverS - 36
   const cards = buildCards(ctx, pageItems, pageCovers, textAreaW, coverS)
   const isLast = pageIndex === pageCount - 1
-  const footH = isLast ? (totals.add > 0 ? 268 : 220) : CONTINUE_FOOT_H
+  const footH = isLast ? (totals.add > 0 ? 220 : 172) : CONTINUE_FOOT_H
 
   let listH = 0
   cards.forEach((c) => {
@@ -307,10 +307,6 @@ function renderOnePage(
     ctx.font = 'bold 36px sans-serif'
     const payS = '¥' + plainAmount(totals.pay)
     ctx.fillText(payS, W - PAD - 28 - ctx.measureText(payS).width, fy)
-    fy += 44
-    ctx.fillStyle = MUTED
-    ctx.font = '22px sans-serif'
-    ctx.fillText('内部回收参考报价 · 以沟通确认为准', PAD + 28, fy)
   }
 
   return exportCanvas(canvasNode, dpr, H)

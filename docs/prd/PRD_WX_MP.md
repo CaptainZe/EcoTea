@@ -141,7 +141,7 @@ CREATE TABLE `wx_mp_menu` (
 ### 4.1 销售 `sale.html` / `sale-detail.html`
 
 - 条件：`status=上架`、`deleted=0`、**全仓 `totalQty > 0`**  
-- 排序：与 admin skuView 一致 — `year DESC, prodBatch DESC, id DESC`  
+- 排序：`year DESC, prodBatch DESC, id DESC`  
 - 展示：现有销售信息 + **库存总数**；若 `damageQty > 0` 则展示**破损数量**  
 - **看同款**：`sameSpuSaleCount > 1` 时展示；`?spuId=` 筛选同 SPU 有货 SKU  
 - **SKU 详情**：列表正文进详情；`sale-detail.html?id=`；轮播可滑可放大；模块分价格/属性/公众号；底栏「查看同款」（无同款则隐藏）+「加入询价单」+「立即咨询」→ 客服页；不可售则提示并回列表  

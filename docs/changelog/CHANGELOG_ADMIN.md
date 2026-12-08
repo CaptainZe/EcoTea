@@ -1,7 +1,8 @@
 # 管理后台版本记录
 
 工程：`server-admin`（及约定的共享库表 / Redis）。与 Git 发版说明对齐。  
-后续迭代在本文件**顶部**追加。
+后续迭代在本文件**顶部**追加。  
+**版本内容**：各节用 `1. 2. 3.`，可直接复制作发版说明。
 
 **SQL 分工**（详见 [`docs/README.md`](../README.md)「SQL 约定」）：
 
@@ -22,13 +23,77 @@
 
 ## 版本日志
 
-### 1.5.2 · 待发布 · 2026-12-03
+### 1.6.0 · 待发布 · 2026-12-07
 
 **版本内容**
 
-- 登录会话超时改为**配置落地**：`project.shiro.global-session-timeout=28800`（8 小时）、`remember-me-timeout=30`（天）；代码默认仍为 1800 秒 / 7 天  
-- **现网**：因 `--spring.config.location` 只读外置 yml，须在 `/data/www/tea-admin/conf/application.yml` 写入上述键后 `systemctl restart tea-admin`（仅换 jar 不生效）  
-- 说明见 `docs/deploy/DEPLOY_API.md`「tea-admin 登录会话（Shiro）」
+1. 移除旧域 tea_sku 全套残留（Controller / Service含同步 / Repository / Entity / 页面 / SkuUtil / SkuStatus）
+2. 去掉旧改价通知密钥类型 TEA_ROBOT_PRICE_CHANGE（保留通用 FeiShuWebhookService）
+3. 清理旧字典 TEA_BRAND、TEA_EXPIRATION、TEA_TYPE、TEA_GRADE、SKU_STATUS（chai 用表 + CHAI_* / CHAI_STATUS）
+4. 移除 Admin 价目视图；店内查价改走内部小程序；去掉 ChaiSku.stockTotalQty 瞬态字段
+5. 业务以 chai_* 为准；现网执行下方增量 SQL（菜单 / 密钥 / 字典 / 可选 DROP tea_sku）
+
+**本版增量 SQL**（目标库执行；确认无引用后再跑）
+
+```sql
+-- 先核对菜单（列名为 perms，非 permission）
+-- SELECT id, title, url, perms FROM sys_menu
+--  WHERE url LIKE '%/business/tea/teaSku%'
+--     OR perms LIKE 'business:tea:teaSku%'
+--     OR title LIKE '%茶叶SKU%' OR title LIKE '%茶SKU%'
+--     OR url LIKE '%/business/chai/skuView%'
+--     OR perms LIKE 'business:chai:skuView%';
+
+-- 1) 菜单 / 角色关联：旧 tea_sku + 价目视图
+DELETE FROM sys_role_menu
+ WHERE menu_id IN (
+   SELECT id FROM (
+     SELECT id FROM sys_menu
+      WHERE url LIKE '%/business/tea/teaSku%'
+         OR perms LIKE 'business:tea:teaSku%'
+         OR title LIKE '%茶叶SKU%'
+         OR title LIKE '%茶SKU%'
+         OR url LIKE '%/business/chai/skuView%'
+         OR perms LIKE 'business:chai:skuView%'
+   ) t
+ );
+
+DELETE FROM sys_menu
+ WHERE url LIKE '%/business/tea/teaSku%'
+    OR perms LIKE 'business:tea:teaSku%'
+    OR title LIKE '%茶叶SKU%'
+    OR title LIKE '%茶SKU%'
+    OR url LIKE '%/business/chai/skuView%'
+    OR perms LIKE 'business:chai:skuView%';
+
+-- 2) 旧改价机器人密钥（type=100）；Feishu 通用服务仍保留
+DELETE FROM app_secret_key WHERE type = 100;
+
+-- 3) 旧字典（仅旧 tea_sku 使用）
+DELETE FROM sys_dict
+ WHERE name IN ('TEA_BRAND', 'TEA_EXPIRATION', 'TEA_TYPE', 'TEA_GRADE', 'SKU_STATUS');
+
+-- 4) 旧表（确认无用后）
+DROP TABLE IF EXISTS tea_sku;
+```
+
+**发布 checklist**
+
+- [ ] 已部署不含 `tea_sku` / 价目视图的 admin jar  
+- [ ] 已执行上方菜单 / 密钥 / 字典清理（或后台手工删菜单与字典）  
+- [ ] 确认后执行 `DROP TABLE tea_sku`（可延后）  
+- [ ] 冒烟：登录、chai SPU/SKU、库存；旧「茶叶SKU」「价目视图」入口不再出现；无 404 菜单；`CHAI_*` 字典正常  
+- [ ] OSS 密钥（`ALI_OSS`）仍可用 
+
+---
+
+### 1.5.2 · 已发布 · 2026-12-03
+
+**版本内容**
+
+1. 登录会话超时改为配置落地：global-session-timeout=28800（8 小时）、remember-me-timeout=30（天）；代码默认仍为 1800 秒 / 7 天
+2. 现网因 spring.config.location 只读外置 yml，须在 /data/www/tea-admin/conf/application.yml 写入上述键后 systemctl restart tea-admin（仅换 jar 不生效）
+3. 说明见 docs/deploy/DEPLOY_API.md「tea-admin 登录会话（Shiro）」
 
 **本版增量 SQL**：无
 
@@ -44,9 +109,9 @@
 
 **版本内容**
 
-- 仓库新增 **对外别称** `alias`：Admin 可维护；对外询价「有货仓」只展示别称，空则该仓不对外显示（不回退简称）  
-- 小程序/内部价目仍用简称 `short_name`  
-- API：`sale` 列表 `includeWh=1` 增加 `whAliasNames`；详情 `warehouseStocks.alias`
+1. 仓库新增对外别称 alias：Admin 可维护；对外询价「有货仓」只展示别称，空则该仓不对外显示（不回退简称）
+2. 小程序/内部价目仍用简称 short_name
+3. API：sale 列表 includeWh=1 增加 whAliasNames；详情 warehouseStocks.alias
 
 **本版增量 SQL**（目标库执行）
 
@@ -68,13 +133,11 @@ ALTER TABLE `chai_warehouse`
 
 **版本内容**
 
-- SPU 支持多条码：表 `chai_spu_barcode`（一 SPU 多码；不做 barcode 全局唯一；同 SPU 同码唯一）  
-- 维护页多码 CRUD；扫码分步查（码→SPU→SKU）；api 缓存 `ecotea_chai_barcode_spu_{barcode}`，admin 写后 DEL  
-- 旧列停写、保留作迁移源；Tools 幂等迁入；工具箱统计/批量打印/SPU 码类型筛选读新表  
-- 细则：[`docs/prd/features/BARCODE.md`](../prd/features/BARCODE.md)  
-- SPU **标记区**：对外隐藏 / 核心产品 / 品鉴款（默认 0）；品鉴可挂整装 `pack_spu_id`；同步 SKU；编辑页「标记」区；列表标签 +「操作」批量改标记  
-- 对外 `sale`/公众号默认过滤 `hide_external`；内部价目 `includeHidden=1`；小程序/回收不过滤  
-- 细则与冒烟用例：[`docs/prd/features/SPU_MARK.md`](../prd/features/SPU_MARK.md)
+1. SPU 支持多条码：表 chai_spu_barcode（一 SPU 多码；不做 barcode 全局唯一；同 SPU 同码唯一）
+2. 维护页多码 CRUD；扫码分步查（码→SPU→SKU）；api 缓存 ecotea_chai_barcode_spu_{barcode}，admin 写后 DEL
+3. 旧列停写、保留作迁移源；Tools 幂等迁入；工具箱统计/批量打印/SPU 码类型筛选读新表（细则 docs/prd/features/BARCODE.md）
+4. SPU 标记区：对外隐藏 / 核心产品 / 品鉴款；品鉴可挂整装 pack_spu_id；同步 SKU；编辑页标记区；列表标签 + 操作批量
+5. 对外 sale/公众号默认过滤 hide_external；内部价目 includeHidden=1；小程序/回收不过滤（细则 docs/prd/features/SPU_MARK.md）
 
 **本版增量 SQL**（目标库执行）
 
@@ -125,9 +188,10 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- 商品搜索：SPU/SKU 增加 `keywords` / `search_text`（关键词预埋已实现；列表侧搜索接入见 `docs/todo/TODO_CHAI_SEARCH_KEYWORDS.md`）  
-- SPU 条形码维护与扫码支持（一 SPU 一码，SKU 继承）  
-- 库存列表表格导出  
+1. 商品搜索：SPU/SKU 增加 keywords / search_text（关键词预埋已实现；列表侧搜索接入见 docs/todo/TODO_CHAI_SEARCH_KEYWORDS.md）
+2. SPU 条形码维护与扫码支持（一 SPU 一码，SKU 继承）
+3. 库存列表表格导出
+
 
 **发布 checklist**
 
@@ -141,9 +205,10 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- 库存品相逻辑调整（完整 / 外观完整无提袋 / 破损有提袋 / 破损无提袋）  
-- 品牌排序优化（`name_initial` / `name_pinyin`）  
-- 库存单据选品增加「换同款」  
+1. 库存品相逻辑调整（完整 / 外观完整无提袋 / 破损有提袋 / 破损无提袋）
+2. 品牌排序优化（name_initial / name_pinyin）
+3. 库存单据选品增加「换同款」
+
 
 **发布 checklist**
 
@@ -159,7 +224,8 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- 删除无用代码与旧业务表/字典  
+1. 删除无用代码与旧业务表/字典
+
 
 **发布 checklist**
 
@@ -173,8 +239,9 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- 微信生态相关配置（关注欢迎语、回收说明、客服、销售 H5 文案；订阅号菜单）  
-- 菜单：微信生态；字典 `WX_GLOBAL_CONFIG_TYPE`（1 欢迎语 / 2 回收说明 / 3 客服 / 4 销售 H5 文案）  
+1. 微信生态相关配置（关注欢迎语、回收说明、客服、销售 H5 文案；订阅号菜单）
+2. 菜单：微信生态；字典 WX_GLOBAL_CONFIG_TYPE（1 欢迎语 / 2 回收说明 / 3 客服 / 4 销售 H5 文案）
+
 
 **发布 checklist**
 
@@ -188,9 +255,10 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- SPU/SKU 增加「非卖品」；官方价可空  
-- 库存增加破损标识（早期 `damage_qty` / `appearance_damaged`；后由 **1.3.0** 品相模型替代）  
-- 清理已删 SPU/SKU 数据（手记含 `DELETE … WHERE deleted=1`）  
+1. SPU/SKU 增加「非卖品」；官方价可空
+2. 库存增加破损标识（早期 damage_qty / appearance_damaged；后由 1.3.0 品相模型替代）
+3. 清理已删 SPU/SKU 数据（手记含 DELETE … WHERE deleted=1）
+
 
 **发布 checklist**
 
@@ -205,11 +273,12 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- 新增茶品价目视图  
-- SKU 无提袋扣减默认档位规则调整  
-- 茶品列表增加「茶类」展示；SPU 列表增加「复制」  
+1. 新增茶品价目视图
+2. SKU 无提袋扣减默认档位规则调整
+3. 茶品列表增加「茶类」展示；SPU 列表增加「复制」
 
 无提袋扣减默认（按回收价 p）：
+
 
 | 回收价 p | 默认扣减 |
 |----------|----------|
@@ -234,7 +303,7 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- （手记未写明细）  
+1. （手记未写明细）
 
 **发布 checklist**
 
@@ -246,7 +315,7 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- （手记未写明细）  
+1. （手记未写明细）
 
 **发布 checklist**
 
@@ -258,7 +327,8 @@ ALTER TABLE `chai_sku`
 
 **版本内容**
 
-- 初版 / 基线（手记未写明细）  
+1. 初版 / 基线（手记未写明细）
+
 
 **发布 checklist**
 

@@ -120,8 +120,4 @@ public class ChaiSku implements Serializable {
     /** 选品列表展示：本仓破损无提袋 */
     @Transient
     private Integer pickWhQtyDamagedNoBag;
-
-    /** 价目视图：各仓合计库存（无结存行视为 0） */
-    @Transient
-    private Integer stockTotalQty;
 }
